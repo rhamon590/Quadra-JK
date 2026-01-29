@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<h3 class="mb-3">📅 Agenda</h3>
+
+<!-- RESUMO -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                📅 Hoje
+                <h4>{{ hoje.strftime('%d/%m') }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                ⚽ Jogos
+                <h4>{{ total_jogos }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                💰 Faturamento
+                <h4>R$ {{ "%.2f"|format(faturamento_dia) }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TABELA -->
+<table class="table table-hover shadow-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Data</th>
+            <th>Hora</th>
+            <th>Quadra</th>
+            <th>Cliente</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th style="width:200px">Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for a in lista %}
+        <tr>
+            <td>{{ a.data.strftime('%d/%m') }}</td>
+            <td>{{ a.hora }}</td>
+            <td>{{ a.quadra.nome }}</td>
+            <td>{{ a.cliente.nome }}</td>
+            <td class="fw-semibold">
+                R$ {{ "%.2f"|format(a.valor) }}
+            </td>
+            <td>
+                {% if a.status == 'confirmado' %}
+                    <span class="text-success">🟢 Pago</span>
+                {% elif a.status == 'cancelado' %}
+                    <span class="text-danger">❌ Cancelado</span>
+                {% else %}
+                    <span class="text-danger">🔴 Pendente</span>
+                {% endif %}
+            </td>
+
+            <td class="d-flex gap-2">
+
+                <!-- CONFIRMAR PAGAMENTO -->
+                {% if a.status == 'pendente' %}
+                <button
+                    class="btn btn-sm btn-success"
+                    title="Confirmar pagamento"
+                    onclick="abrirModalPagamento({{ a.id }})">
+                    ✔️
+                </button>
+                {% endif %}
+
+                <!-- BAIXAR NOTINHA (CRÉDITO) -->
+                {% for nota in notas %}
+                    {% if nota.agendamento_id == a.id %}
+                    <a href="/nota/download/{{ a.id }}"
+                       class="btn btn-sm btn-primary"
+                       title="Baixar notinha para assinatura">
+                        📄
+                    </a>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- CANCELAR -->
+                {% if a.status != 'cancelado' %}
+                <a href="/agenda/cancelar/{{ a.id }}"
+                   class="btn btn-sm btn-danger"
+                   title="Cancelar"
+                   onclick="return confirm('Cancelar agendamento?')">
+                    ❌
+                </a>
+                {% endif %}
+
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+                Nenhum agendamento encontrado
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- MODAL PAGAMENTO -->
+<div class="modal fade" id="modalPagamento" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">💰 Confirmar Pagamento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="post" id="formPagamento">
+        <div class="modal-body">
+
+            <input type="hidden" name="agendamento_id" id="agendamentoId">
+
+            <label class="mb-2">Forma de pagamento</label>
+            <select name="forma_pagamento" id="formaPagamento" class="form-select" required>
+                <option value="">Selecione</option>
+                <option value="dinheiro">💵 Dinheiro</option>
+                <option value="pix">⚡ Pix</option>
+                <option value="cartao">💳 Cartão</option>
+                <option value="credito">🧾 Crédito (mensal)</option>
+            </select>
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">
+              Cancelar
+          </button>
+          <button class="btn btn-success" type="submit">
+              Confirmar
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT -->
+<script>
+let modalPagamento;
+
+function abrirModalPagamento(id) {
+    document.getElementById('agendamentoId').value = id;
+    document.getElementById('formaPagamento').value = '';
+
+    const form = document.getElementById('formPagamento');
+    form.action = `/pagar/${id}`;
+
+    modalPagamento = new bootstrap.Modal(
+        document.getElementById('modalPagamento')
+    );
+    modalPagamento.show();
+}
+</script>
+
+{% endblock %}

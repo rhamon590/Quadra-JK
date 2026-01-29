@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+
+<h3 class="mb-3">⚽ Quadras</h3>
+
+<!-- CADASTRO -->
+<form method="post" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <input class="form-control" name="nome" placeholder="Nome da quadra" required>
+    </div>
+
+    <div class="col-md-3">
+        <select class="form-select" name="tipo" required>
+            <option value="">Tipo</option>
+            <option>Futebol</option>
+            <option>Society</option>
+            <option>Futsal</option>
+            <option>Tênis</option>
+            <option>Vôlei</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <input class="form-control" name="valor" placeholder="Valor Hora (R$)" required>
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-success w-100">Salvar</button>
+    </div>
+</form>
+
+<!-- TABELA -->
+<table class="table table-hover shadow-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Quadra</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th>Próx. Reserva</th>
+            <th>Usos</th>
+            <th>Faturamento</th>
+            <th class="text-center">Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in dados %}
+        <tr>
+            <td>{{ d.quadra.nome }}</td>
+            <td>{{ d.quadra.tipo }}</td>
+            <td>R$ {{ d.quadra.valor_hora }}</td>
+
+            <!-- STATUS -->
+            <td>
+                {% if d.quadra.status == 'ativa' %}
+                    <span title="Ativa">🟢</span>
+                {% else %}
+                    <span title="Inativa">🔴</span>
+                {% endif %}
+            </td>
+
+            <!-- PRÓXIMA RESERVA -->
+            <td>
+                {% if d.proximo %}
+                    {{ d.proximo.data.strftime('%d/%m') }} {{ d.proximo.hora }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+
+            <!-- USOS -->
+            <td>{{ d.usos }}</td>
+
+            <!-- FATURAMENTO -->
+            <td>R$ {{ d.faturamento }}</td>
+
+            <!-- AÇÕES -->
+            <td class="text-center">
+                <!-- EDITAR -->
+                <a href="/quadras/editar/{{ d.quadra.id }}"
+                   title="Editar quadra"
+                   class="me-2">
+                    ✏️
+                </a>
+
+                <!-- ATIVAR / INATIVAR -->
+                <a href="/quadras/status/{{ d.quadra.id }}"
+                   title="Ativar / Inativar"
+                   class="me-2">
+                    {% if d.quadra.status == 'ativa' %}
+                        ⚫
+                    {% else %}
+                        🟢
+                    {% endif %}
+                </a>
+
+                <!-- EXCLUIR (SOFT DELETE) -->
+                <a href="/quadras/excluir/{{ d.quadra.id }}"
+                   title="Inativar quadra"
+                   onclick="return confirm('Deseja realmente inativar esta quadra?')">
+                    🗑️
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

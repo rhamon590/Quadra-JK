@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<div class="container mt-4" style="max-width: 1100px;">
+
+  <!-- TÍTULO -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="fw-bold mb-0">🧾 Comandas</h4>
+      <small class="text-muted">Comandas abertas e fechadas</small>
+    </div>
+
+    <a href="/comandas/nova" class="btn btn-primary">
+      + Nova Comanda
+    </a>
+  </div>
+
+  <!-- TABELA -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+
+      {% if comandas %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Cliente</th>
+              <th>Mesa</th>
+              <th>Status</th>
+              <th class="text-end">Total</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in comandas %}
+            <tr>
+              <td>#{{ c.id }}</td>
+              <td>{{ c.nome_cliente }}</td>
+              <td>{{ c.mesa }}</td>
+              <td>
+                {% if c.status == "aberta" %}
+                  <span class="badge bg-warning text-dark">Aberta</span>
+                {% else %}
+                  <span class="badge bg-success">Fechada</span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-bold">
+                R$ {{ "%.2f"|format(c.total or 0) }}
+              </td>
+              <td class="text-end">
+
+                <a href="/comandas/{{ c.id }}"
+                   class="btn btn-sm btn-outline-primary">
+                  Abrir
+                </a>
+
+                {% if c.status == "fechada" %}
+                <form method="POST"
+                      action="/comandas/{{ c.id }}/reabrir"
+                      class="d-inline"
+                      onsubmit="return confirm('Reabrir comanda?');">
+                  <button class="btn btn-sm btn-outline-warning">
+                    Reabrir
+                  </button>
+                </form>
+                {% endif %}
+
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="text-center text-muted py-5">
+          Nenhuma comanda encontrada.
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

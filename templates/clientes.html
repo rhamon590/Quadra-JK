@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<h3 class="mb-3">👤 Clientes</h3>
+
+<!-- CARDS -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                👥
+                <h6>Total Clientes</h6>
+                <h3>{{ total_clientes }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CADASTRO / EDIÇÃO -->
+<form method="post" class="row g-2 mb-4">
+
+    <input type="hidden" name="cliente_id" id="cliente_id">
+
+    <div class="col-md-3">
+        <input class="form-control" name="nome" id="nome" placeholder="Nome" required>
+    </div>
+
+    <div class="col-md-3">
+        <input class="form-control" name="telefone" id="telefone" placeholder="Telefone" required>
+    </div>
+
+    <div class="col-md-3">
+        <input class="form-control" name="obs" id="obs" placeholder="Observações">
+    </div>
+
+    <div class="col-md-3">
+        <select class="form-select" name="bloqueado" id="bloqueado">
+            <option value="0">🟢 Cliente Ativo</option>
+            <option value="1">🔒 Cliente Bloqueado</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <select class="form-select" name="credito_ativo" id="credito_ativo">
+            <option value="0">❌ Crédito Bloqueado</option>
+            <option value="1">✔️ Crédito Liberado</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <input type="number" step="0.01"
+               class="form-control"
+               name="limite_credito"
+               id="limite_credito"
+               placeholder="Limite de crédito (R$)">
+    </div>
+
+    <div class="col-md-3">
+        <input type="number" min="1" max="31"
+               class="form-control"
+               name="dia_pagamento"
+               id="dia_pagamento"
+               placeholder="Dia de pagamento">
+    </div>
+
+    <div class="col-md-12">
+        <button class="btn btn-primary w-100">
+            💾 Salvar Cliente
+        </button>
+    </div>
+</form>
+
+<input class="form-control mb-3" id="busca" placeholder="🔍 Buscar cliente...">
+
+<table class="table table-hover shadow-sm align-middle" id="tabela">
+    <thead class="table-dark">
+        <tr>
+            <th>Nome</th>
+            <th>Telefone</th>
+            <th>Bloqueio</th>
+            <th>Crédito</th>
+            <th>Limite</th>
+            <th>Dia Pgto</th>
+            <th>Status</th>
+            <th style="width:120px">Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for d in dados %}
+        <tr>
+            <td>{{ d.cliente.nome }}</td>
+            <td>{{ d.cliente.telefone }}</td>
+
+            <td>
+                {% if d.cliente.bloqueado %}
+                    <span class="badge bg-danger">Bloqueado</span>
+                {% else %}
+                    <span class="badge bg-success">Ativo</span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if d.cliente.credito_ativo %}
+                    <span class="badge bg-success">Liberado</span>
+                {% else %}
+                    <span class="badge bg-danger">Bloqueado</span>
+                {% endif %}
+            </td>
+
+            <td>R$ {{ "%.2f"|format(d.cliente.limite_credito or 0) }}</td>
+            <td>{{ d.cliente.dia_pagamento or '-' }}</td>
+
+            <td>🟢</td>
+
+            <td class="d-flex gap-2">
+                <button type="button"
+                        class="btn btn-sm btn-warning btn-editar"
+                        data-id="{{ d.cliente.id }}">
+                    ✏️
+                </button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    console.log('JS CLIENTES FUNCIONANDO');
+
+    document.querySelectorAll('.btn-editar').forEach(btn => {
+        btn.addEventListener('click', function () {
+
+            const id = this.dataset.id;
+            console.log('clicou no cliente', id);
+
+            fetch(`/clientes/${id}`)
+                .then(res => res.json())
+                .then(c => {
+                    document.getElementById('cliente_id').value = c.id;
+                    document.getElementById('nome').value = c.nome;
+                    document.getElementById('telefone').value = c.telefone;
+                    document.getElementById('obs').value = c.obs || '';
+                    document.getElementById('bloqueado').value = c.bloqueado ? '1' : '0';
+                    document.getElementById('credito_ativo').value = c.credito_ativo ? '1' : '0';
+                    document.getElementById('limite_credito').value = c.limite_credito || '';
+                    document.getElementById('dia_pagamento').value = c.dia_pagamento || '';
+
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+        });
+    });
+
+    document.getElementById('busca').addEventListener('keyup', function () {
+        let termo = this.value.toLowerCase();
+        document.querySelectorAll('#tabela tbody tr').forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(termo) ? '' : 'none';
+        });
+    });
+
+});
+</script>
+{% endblock %}

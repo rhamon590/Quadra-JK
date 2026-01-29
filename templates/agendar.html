@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<h3 class="mb-4">📅 Agendar Quadra</h3>
+
+<form method="post" id="formAgendar" class="row g-3">
+
+    <!-- CLIENTE -->
+    <div class="col-md-4">
+        <label class="form-label">Cliente</label>
+        <select class="form-select" name="cliente" id="cliente" required>
+            {% for c in clientes %}
+            <option value="{{ c.id }}">
+                {{ c.nome }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- QUADRA -->
+    <div class="col-md-4">
+        <label class="form-label">Quadra</label>
+        <select class="form-select" id="quadra" name="quadra" required>
+            <option value="">Selecione</option>
+            {% for q in quadras %}
+            <option value="{{ q.id }}" data-valor="{{ q.valor_hora }}">
+                {{ q.nome }} — R$ {{ q.valor_hora }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- DATA -->
+    <div class="col-md-4">
+        <label class="form-label">Data</label>
+        <input type="date" class="form-control" id="data" name="data" required>
+    </div>
+
+    <!-- HORÁRIO -->
+    <div class="col-md-4">
+        <label class="form-label">Horário</label>
+        <select class="form-select" id="hora" name="hora" required>
+            <option value="">Selecione a data e quadra</option>
+        </select>
+    </div>
+
+    <!-- VALOR -->
+    <div class="col-md-4">
+        <label class="form-label">Valor</label>
+        <input class="form-control" id="valor" name="valor" readonly>
+    </div>
+
+    <!-- STATUS DO PAGAMENTO (SÓ VISUAL) -->
+    <div class="col-md-4">
+        <label class="form-label">Pagamento</label>
+        <input class="form-control" value="PENDENTE" readonly>
+    </div>
+
+    <!-- RESUMO -->
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <strong>Resumo:</strong>
+                <pre id="resumo" class="mb-0"></pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <button class="btn btn-success w-100">
+            Confirmar Agendamento
+        </button>
+    </div>
+
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const horariosBase = [
+        '08:00','09:00','10:00','11:00',
+        '12:00','13:00','14:00','15:00',
+        '16:00','17:00','18:00','19:00',
+        '20:00','21:00','22:00'
+    ];
+
+    const quadra = document.getElementById('quadra');
+    const data = document.getElementById('data');
+    const hora = document.getElementById('hora');
+    const valor = document.getElementById('valor');
+    const resumo = document.getElementById('resumo');
+    const cliente = document.getElementById('cliente');
+
+    function atualizarResumo() {
+        if (!quadra.value || !data.value || !hora.value) return;
+
+        resumo.textContent =
+`Cliente: ${cliente.options[cliente.selectedIndex].text}
+Quadra: ${quadra.options[quadra.selectedIndex].text}
+Data: ${data.value}
+Hora: ${hora.value}
+Valor: R$ ${valor.value}
+Pagamento: PENDENTE`;
+    }
+
+    function carregarHorarios() {
+        hora.innerHTML = '<option value="">Carregando horários...</option>';
+
+        if (!quadra.value || !data.value) {
+            hora.innerHTML = '<option value="">Selecione a data e quadra</option>';
+            return;
+        }
+
+        fetch(`/horarios_ocupados/${quadra.value}/${data.value}`)
+            .then(res => res.json())
+            .then(dados => {
+                hora.innerHTML = '<option value="">Selecione um horário</option>';
+
+                horariosBase.forEach(h => {
+                    const opt = document.createElement('option');
+                    opt.value = h;
+
+                    if (dados.ocupados.includes(h)) {
+                        opt.disabled = true;
+                        opt.textContent = `${h} (ocupado)`;
+                    } else {
+                        opt.textContent = h;
+                    }
+
+                    hora.appendChild(opt);
+                });
+            })
+            .catch(() => {
+                hora.innerHTML = '<option value="">Erro ao carregar horários</option>';
+            });
+    }
+
+    quadra.addEventListener('change', () => {
+        if (!quadra.value) return;
+        valor.value = quadra.selectedOptions[0].dataset.valor;
+        carregarHorarios();
+        atualizarResumo();
+    });
+
+    data.addEventListener('change', carregarHorarios);
+    hora.addEventListener('change', atualizarResumo);
+    cliente.addEventListener('change', atualizarResumo);
+
+});
+</script>
+
+{% endblock %}

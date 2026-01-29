@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<div class="container my-5" style="max-width: 1100px;">
+
+  <!-- TÍTULO -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">Controle de Estoque</h4>
+      <small class="text-muted">Visão geral do estoque de produtos</small>
+    </div>
+  </div>
+
+  <!-- RESUMO -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <small class="text-muted">Total de Produtos</small>
+          <h5 class="fw-bold mb-0">{{ produtos|length }}</h5>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <small class="text-muted">Sem Estoque</small>
+          <h5 class="fw-bold mb-0 text-danger">
+            {{ produtos | selectattr("estoque", "equalto", 0) | list | length }}
+          </h5>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <small class="text-muted">Estoque Baixo (≤5)</small>
+          <h5 class="fw-bold mb-0 text-warning">
+            {{ produtos | selectattr("estoque", "le", 5) | list | length }}
+          </h5>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Buscar produto</label>
+          <input type="text" id="filtroNome" class="form-control" placeholder="Digite o nome do produto">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Status do estoque</label>
+          <select id="filtroStatus" class="form-select">
+            <option value="">Todos</option>
+            <option value="sem">Sem estoque</option>
+            <option value="baixo">Estoque baixo</option>
+            <option value="normal">Normal</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LISTA -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+
+      {% if produtos %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle" id="tabelaEstoque">
+          <thead class="table-light">
+            <tr>
+              <th>Produto</th>
+              <th>Preço Venda</th>
+              <th class="text-center">Estoque</th>
+              <th class="text-end">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in produtos %}
+            <tr data-nome="{{ p.nome | lower }}"
+                data-status="{% if p.estoque <= 0 %}sem{% elif p.estoque <= 5 %}baixo{% else %}normal{% endif %}">
+              <td>
+                <div class="fw-semibold">{{ p.nome }}</div>
+                <small class="text-muted">{{ p.descricao }}</small>
+              </td>
+
+              <!-- 🔥 CORREÇÃO AQUI -->
+              <td>
+                R$ {{ "%.2f"|format(p.valor_venda or 0) }}
+              </td>
+
+              <td class="text-center">
+                {{ p.estoque }}
+              </td>
+
+              <td class="text-end">
+                {% if p.estoque <= 0 %}
+                  <span class="badge bg-danger">Sem estoque</span>
+                {% elif p.estoque <= 5 %}
+                  <span class="badge bg-warning text-dark">Estoque baixo</span>
+                {% else %}
+                  <span class="badge bg-success">Normal</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="text-center text-muted py-4">
+          Nenhum produto cadastrado.
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+
+<!-- SCRIPT FILTRO -->
+<script>
+const filtroNome = document.getElementById('filtroNome');
+const filtroStatus = document.getElementById('filtroStatus');
+const linhas = document.querySelectorAll('#tabelaEstoque tbody tr');
+
+function filtrar() {
+  const nome = filtroNome.value.toLowerCase();
+  const status = filtroStatus.value;
+
+  linhas.forEach(linha => {
+    const nomeProduto = linha.dataset.nome;
+    const statusProduto = linha.dataset.status;
+
+    const matchNome = nomeProduto.includes(nome);
+    const matchStatus = !status || statusProduto === status;
+
+    linha.style.display = (matchNome && matchStatus) ? '' : 'none';
+  });
+}
+
+filtroNome.addEventListener('keyup', filtrar);
+filtroStatus.addEventListener('change', filtrar);
+</script>
+
+{% endblock %}

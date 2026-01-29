@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<div class="container mt-4" style="max-width: 600px;">
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">🧾 Nova Comanda</h5>
+    </div>
+
+    <div class="card-body">
+      <form method="POST" action="/comandas/nova">
+
+        <div class="mb-3">
+          <label class="form-label">Nome do Cliente</label>
+          <input class="form-control" name="nome" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Mesa</label>
+          <input class="form-control" name="mesa" required>
+        </div>
+
+        <div class="d-flex justify-content-end">
+          <button class="btn btn-success">
+            Criar Comanda
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

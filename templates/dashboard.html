@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<h3 class="mb-4">📊 Dashboard</h3>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                👥
+                <h6>Clientes</h6>
+                <h2>{{ clientes }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                ⚽
+                <h6>Quadras</h6>
+                <h2>{{ quadras }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                📅
+                <h6>Agendamentos</h6>
+                <h2>{{ agendamentos }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                💰
+                <h6>Hoje</h6>
+                <h2>R$ {{ faturamento_hoje }}</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+---
+
+📅 Agendamentos de Hoje
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        {% if agendamentos_hoje %}
+            <ul class="list-group">
+                {% for a in agendamentos_hoje %}
+                <li class="list-group-item">
+                    {{ a.hora }} — {{ a.quadra.nome }} — {{ a.cliente.nome }}
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted">Nenhum agendamento hoje</p>
+        {% endif %}
+    </div>
+</div>
+
+---
+
+ 🕒 Próximo Agendamento
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        {% if proximo %}
+            <strong>{{ proximo.data.strftime('%d/%m') }} {{ proximo.hora }}</strong><br>
+            {{ proximo.quadra.nome }} — {{ proximo.cliente.nome }}
+        {% else %}
+            <p class="text-muted">Nenhum agendamento futuro</p>
+        {% endif %}
+    </div>
+</div>
+
+---
+
+ 📈 Gráfico (Últimos 7 dias)
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <canvas id="grafico"></canvas>
+    </div>
+</div>
+
+---
+
+ 🚀 Atalhos Rápidos
+<div class="d-flex gap-2">
+    <a href="/agendar" class="btn btn-dark">➕ Agendar</a>
+    <a href="/clientes" class="btn btn-primary">➕ Cliente</a>
+    <a href="/quadras" class="btn btn-success">➕ Quadra</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('grafico'), {
+    type: 'bar',
+    data: {
+        labels: {{ dias|tojson }},
+        datasets: [{
+            label: 'Agendamentos',
+            data: {{ valores|tojson }}
+        }]
+    }
+});
+</script>
+
+{% endblock %}

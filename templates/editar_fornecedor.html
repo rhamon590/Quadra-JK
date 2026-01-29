@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<div class="container my-5" style="max-width: 900px;">
+
+  <h4 class="fw-bold mb-4">Editar Fornecedor</h4>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+
+      <form method="POST">
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Razão Social</label>
+            <input class="form-control" name="razao_social"
+                   value="{{ fornecedor.razao_social }}" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Nome Fantasia</label>
+            <input class="form-control" name="nome_fantasia"
+                   value="{{ fornecedor.nome_fantasia }}">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">CNPJ</label>
+            <input class="form-control" name="cnpj"
+                   value="{{ fornecedor.cnpj }}" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">IE</label>
+            <input class="form-control" name="ie"
+                   value="{{ fornecedor.ie }}">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Telefone</label>
+            <input class="form-control" name="telefone"
+                   value="{{ fornecedor.telefone }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">E-mail</label>
+            <input class="form-control" name="email"
+                   value="{{ fornecedor.email }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Endereço</label>
+            <input class="form-control" name="endereco"
+                   value="{{ fornecedor.endereco }}">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Cidade</label>
+            <input class="form-control" name="cidade"
+                   value="{{ fornecedor.cidade }}">
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">UF</label>
+            <input class="form-control" name="estado"
+                   value="{{ fornecedor.estado }}">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">CEP</label>
+            <input class="form-control" name="cep"
+                   value="{{ fornecedor.cep }}">
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{{ url_for('fornecedores') }}"
+             class="btn btn-outline-secondary">
+            Cancelar
+          </a>
+          <button class="btn btn-primary">
+            Salvar Alterações
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

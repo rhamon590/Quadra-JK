@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Quadras</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Ícones -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* BOTÃO MENU */
+        .menu-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1200;
+            border-radius: 8px;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 260px;
+            height: 100%;
+            background: linear-gradient(180deg, #1f2933, #111827);
+            padding: 20px;
+            transition: all 0.3s ease;
+            z-index: 1100;
+            box-shadow: 4px 0 15px rgba(0,0,0,.4);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        /* HEADER SIDEBAR */
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header span {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* LINKS */
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 15px;
+            transition: all .2s;
+        }
+
+        .sidebar a i {
+            font-size: 18px;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,.08);
+            color: #fff;
+        }
+
+        .sidebar a.active {
+            background: #0d6efd;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .sidebar .section {
+            margin-top: 22px;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        /* OVERLAY (corrigido) */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            display: none;
+            z-index: 1000;
+        }
+
+        #overlay.active {
+            display: block;
+        }
+
+        #overlay:not(.active) {
+            pointer-events: none;
+        }
+
+        /* CONTEÚDO */
+        #content {
+            position: relative;
+            z-index: 1;
+            padding: 80px 24px 24px 24px;
+            transition: margin-left .3s;
+        }
+
+        @media (min-width: 992px) {
+            .sidebar.active ~ #content {
+                margin-left: 260px;
+            }
+        }
+
+        /* 🔒 CSS DEFENSIVO – nunca mais input branco */
+        input,
+        textarea,
+        select {
+            background-color: #fff !important;
+            color: #212529 !important;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #6c757d !important;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+<!-- BOTÃO MENU -->
+<button class="btn btn-dark menu-btn" onclick="toggleMenu()">
+    <i class="bi bi-list"></i>
+</button>
+
+<!-- SIDEBAR -->
+<div id="sidebar" class="sidebar">
+
+    <div class="sidebar-header">
+        <i class="bi bi-grid-fill text-primary fs-4"></i>
+        <span>Sistema de Quadras</span>
+    </div>
+
+    <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    <div class="section">Gestão</div>
+
+    <a href="/clientes" class="{% if '/clientes' in request.path %}active{% endif %}">
+        <i class="bi bi-people"></i> Clientes
+    </a>
+
+    <a href="/quadras" class="{% if '/quadras' in request.path %}active{% endif %}">
+        <i class="bi bi-grid-3x3-gap"></i> Quadras
+    </a>
+
+    <div class="section">Estoque</div>
+
+    <a href="/produtos" class="{% if '/produtos' in request.path %}active{% endif %}">
+        <i class="bi bi-box-seam"></i> Produtos
+    </a>
+
+    <a href="/estoque" class="{% if '/estoque' in request.path %}active{% endif %}">
+        <i class="bi bi-clipboard-data"></i> Controle de Estoque
+    </a>
+
+    <div class="section">Fiscal</div>
+
+    <a href="/fornecedores" class="{% if '/fornecedores' in request.path %}active{% endif %}">
+        <i class="bi bi-truck"></i> Fornecedores
+    </a>
+
+    <a href="/notas-fiscais" class="{% if '/notas-fiscais' in request.path %}active{% endif %}">
+        <i class="bi bi-receipt"></i> Lançar NF
+    </a>
+
+    <a href="/notas-fiscais/listar"
+         class="{% if '/notas-fiscais/listar' in request.path %}active{% endif %}">
+         <i class="bi bi-list-check"></i> Lista de NF
+    </a>
+
+    <div class="section">Agenda</div>
+
+    <a href="/agendar" class="{% if '/agendar' in request.path %}active{% endif %}">
+        <i class="bi bi-calendar-plus"></i> Agendar
+    </a>
+
+    <a href="/agenda" class="{% if '/agenda' in request.path %}active{% endif %}">
+        <i class="bi bi-calendar-week"></i> Agenda
+    </a>
+
+    <div class="section">Financeiro</div>
+
+    <a href="/faturas" class="{% if '/faturas' in request.path %}active{% endif %}">
+        <i class="bi bi-cash-stack"></i> Faturas
+    </a>
+<div class="section">Comandas</div>
+
+<a href="/comandas/nova"
+   class="{% if '/comandas/nova' in request.path %}active{% endif %}">
+    <i class="bi bi-receipt-cutoff"></i> Nova Comanda
+</a>
+
+<a href="/comandas"
+   class="{% if request.path == '/comandas' %}active{% endif %}">
+    <i class="bi bi-list-ul"></i> Comandas Abertas
+</a>
+
+<a href="/comandas/relatorio"
+   class="{% if '/comandas/relatorio' in request.path %}active{% endif %}">
+    <i class="bi bi-bar-chart"></i> Relatório de Consumo
+</a>
+
+</div>
+
+<!-- OVERLAY -->
+<div id="overlay" onclick="toggleMenu()"></div>
+
+<!-- CONTEÚDO -->
+<div id="content" class="container-fluid">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category if category else 'warning' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block conteudo %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById('sidebar').classList.toggle('active');
+    document.getElementById('overlay').classList.toggle('active');
+}
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

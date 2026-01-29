@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<div class="container my-5" style="max-width: 950px;">
+
+  <!-- TÍTULO -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">Cadastro de Fornecedores</h4>
+      <small class="text-muted">Gerencie fornecedores e dados fiscais</small>
+    </div>
+  </div>
+
+  <!-- FORMULÁRIO -->
+  <div class="card shadow-sm border-0 mb-5">
+    <div class="card-body p-4">
+
+      <form method="POST" action="{{ url_for('fornecedores') }}">
+
+        <!-- DADOS PRINCIPAIS -->
+        <h6 class="text-primary fw-semibold mb-3">Dados do Fornecedor</h6>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Razão Social</label>
+            <input class="form-control" name="razao_social" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Nome Fantasia</label>
+            <input class="form-control" name="nome_fantasia">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">CNPJ</label>
+            <input class="form-control" name="cnpj" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Inscrição Estadual</label>
+            <input class="form-control" name="ie">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Telefone</label>
+            <input class="form-control" name="telefone">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">E-mail</label>
+            <input class="form-control" name="email" type="email">
+          </div>
+        </div>
+
+        <!-- ENDEREÇO -->
+        <h6 class="text-primary fw-semibold mb-3">Endereço</h6>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Endereço</label>
+            <input class="form-control" name="endereco">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Cidade</label>
+            <input class="form-control" name="cidade">
+          </div>
+
+          <div class="col-md-1">
+            <label class="form-label">UF</label>
+            <input class="form-control text-uppercase" name="estado" maxlength="2">
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">CEP</label>
+            <input class="form-control" name="cep">
+          </div>
+        </div>
+
+        <!-- AÇÕES -->
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{{ url_for('fornecedores') }}"
+             class="btn btn-outline-secondary px-4">
+            Cancelar
+          </a>
+          <button class="btn btn-success px-4">
+            Salvar Fornecedor
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- LISTA -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+
+      <h6 class="fw-semibold mb-3">Fornecedores Cadastrados</h6>
+
+      {% if lista %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Fornecedor</th>
+              <th>CNPJ</th>
+              <th>Telefone</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in lista %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ f.razao_social }}</div>
+                <small class="text-muted">{{ f.nome_fantasia }}</small>
+              </td>
+
+              <td>{{ f.cnpj }}</td>
+              <td>{{ f.telefone }}</td>
+
+              <td class="text-end">
+
+                <!-- EDITAR -->
+                <a href="{{ url_for('editar_fornecedor', id=f.id) }}"
+                   class="btn btn-sm btn-outline-primary">
+                  Editar
+                </a>
+
+                <!-- EXCLUIR -->
+                <form method="POST"
+                      action="{{ url_for('excluir_fornecedor', id=f.id) }}"
+                      class="d-inline"
+                      onsubmit="return confirm('Deseja excluir este fornecedor?');">
+
+                  <button type="submit"
+                          class="btn btn-sm btn-outline-danger">
+                    Excluir
+                  </button>
+                </form>
+
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="text-center text-muted py-4">
+          Nenhum fornecedor cadastrado.
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

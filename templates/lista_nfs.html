@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<div class="container mt-4" style="max-width: 1200px;">
+
+  <!-- TÍTULO -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="fw-bold mb-0">📄 Notas Fiscais</h4>
+      <small class="text-muted">Histórico de notas fiscais lançadas</small>
+    </div>
+
+    <a href="/notas-fiscais" class="btn btn-primary">
+      + Nova NF
+    </a>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+
+      <form method="GET" class="row g-3 align-items-end">
+
+        <!-- FORNECEDOR -->
+        <div class="col-md-4">
+          <label class="form-label">Fornecedor</label>
+          <select name="fornecedor" class="form-select">
+            <option value="">Todos</option>
+            {% for f in fornecedores %}
+              <option value="{{ f.id }}"
+                {% if request.args.get('fornecedor') == f.id|string %}selected{% endif %}>
+                {{ f.razao_social }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- DATA INÍCIO -->
+        <div class="col-md-3">
+          <label class="form-label">Data inicial</label>
+          <input type="date"
+                 name="data_inicio"
+                 class="form-control"
+                 value="{{ request.args.get('data_inicio', '') }}">
+        </div>
+
+        <!-- DATA FIM -->
+        <div class="col-md-3">
+          <label class="form-label">Data final</label>
+          <input type="date"
+                 name="data_fim"
+                 class="form-control"
+                 value="{{ request.args.get('data_fim', '') }}">
+        </div>
+
+        <!-- BOTÕES -->
+        <div class="col-md-2 d-flex gap-2">
+          <button class="btn btn-outline-primary w-100">
+            🔍 Filtrar
+          </button>
+          <a href="/notas-fiscais/listar" class="btn btn-outline-secondary w-100">
+            Limpar
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- TABELA -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+
+      {% if notas %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nº NF</th>
+              <th>Fornecedor</th>
+              <th>Data</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for nf in notas %}
+            <tr>
+              <td class="fw-semibold">{{ nf.numero_nf }}</td>
+              <td>{{ nf.fornecedor.razao_social }}</td>
+              <td>{{ nf.data.strftime('%d/%m/%Y') }}</td>
+              <td class="text-end fw-bold">
+                R$ {{ "%.2f"|format(nf.total) }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="text-center text-muted py-5">
+          Nenhuma nota fiscal encontrada para os filtros selecionados.
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

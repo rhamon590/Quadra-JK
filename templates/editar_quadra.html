@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block conteudo %}
+
+<h3 class="mb-4">✏️ Editar Quadra</h3>
+
+<form method="post" class="row g-3">
+
+    <div class="col-md-4">
+        <label class="form-label">Nome da Quadra</label>
+        <input
+            class="form-control"
+            name="nome"
+            value="{{ quadra.nome }}"
+            required
+        >
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" name="tipo" required>
+            <option {{ 'selected' if quadra.tipo == 'Futebol' }}>Futebol</option>
+            <option {{ 'selected' if quadra.tipo == 'Society' }}>Society</option>
+            <option {{ 'selected' if quadra.tipo == 'Futsal' }}>Futsal</option>
+            <option {{ 'selected' if quadra.tipo == 'Tênis' }}>Tênis</option>
+            <option {{ 'selected' if quadra.tipo == 'Vôlei' }}>Vôlei</option>
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label">Valor por Hora (R$)</label>
+        <input
+            class="form-control"
+            name="valor"
+            value="{{ quadra.valor_hora }}"
+            required
+        >
+    </div>
+
+    <div class="col-md-12 mt-3">
+        <button class="btn btn-success">Salvar Alterações</button>
+        <a href="/quadras" class="btn btn-secondary ms-2">Cancelar</a>
+    </div>
+
+</form>
+
+{% endblock %}
